@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ПрофДрайв — Учи бизнес и инвестиции</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --primary: #0066CC;
+      --primary-dark: #004C99;
+      --secondary: #FF6B35;
+      --secondary-dark: #E55A2B;
+      --error: #E63946;
+      --gray: #E5E5E5;
+      --text: #1a1a2e;
+      --text-light: #666;
+      --card: #f8f9fa;
+      --success-bg: #d4edda;
+      --success-text: #155724;
+      --error-bg: #f8d7da;
+      --error-text: #721c24;
+      --shadow: 0 4px 12px rgba(0,0,0,0.1);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+      color: var(--text);
+      max-width: 500px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .screen { display: none; animation: fadeIn 0.3s ease; }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* HEADER */
+    header {
+      text-align: center;
+      padding: 20px 16px 12px;
+      position: relative;
+    }
+
+    .logo { font-size: 36px; display: block; margin-bottom: 4px; }
+    h1 { color: var(--primary); font-size: 24px; font-weight: 800; margin-bottom: 2px; }
+    header p { color: var(--text-light); font-size: 13px; }
+
+    .user-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      background: var(--card);
+      border-radius: 12px;
+      margin: 12px 0;
+      font-size: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .user-name { font-weight: 700; color: var(--primary); }
+    .logout-btn {
+      background: none; border: none; color: var(--text-light);
+      cursor: pointer; font-size: 12px; padding: 4px 8px;
+    }
+    .logout-btn:hover { color: var(--error); }
+
+    /* STATS BAR */
+    .stats {
+      background: var(--card);
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .stat-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .stat-val { font-size: 18px; font-weight: 800; }
+    .stat-xp { color: var(--secondary); }
+    .stat-streak { color: #FF9800; }
+    .stat-hearts { color: var(--error); }
+
+    /* BUTTONS */
+    .btn {
+      display: block; width: 100%; padding: 14px 18px;
+      font-size: 15px; font-weight: 700; border: none;
+      border-radius: var(--radius); cursor: pointer;
+      transition: all 0.2s ease; margin: 10px 0;
+      background: var(--primary); color: white;
+      box-shadow: 0 4px 0 var(--primary-dark);
+      position: relative; top: 0;
+    }
+    .btn:active { top: 4px; box-shadow: none; }
+    .btn:hover:not(:disabled) { background: var(--primary-dark); transform: translateY(-2px); }
+    .btn:disabled { background: var(--gray); color: #999; cursor: not-allowed; box-shadow: none; transform: none; }
+    .btn-secondary { background: var(--secondary); box-shadow: 0 4px 0 var(--secondary-dark); }
+    .btn-secondary:hover:not(:disabled) { background: var(--secondary-dark); }
+    .btn-error { background: var(--error); box-shadow: 0 4px 0 #c82333; }
+    .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); box-shadow: none; }
+    .btn-outline:hover:not(:disabled) { background: rgba(0,102,204,0.08); }
+    .btn-sm { padding: 8px 14px; font-size: 13px; width: auto; display: inline-block; margin: 4px 2px; }
+
+    /* AUTH SCREEN */
+    .auth-card {
+      background: white; border-radius: var(--radius);
+      padding: 24px 20px; margin: 20px 0;
+      box-shadow: var(--shadow); text-align: center;
+    }
+    .auth-input {
+      width: 100%; padding: 14px; font-size: 15px;
+      border: 2px solid var(--gray); border-radius: 12px;
+      margin: 12px 0; outline: none; transition: border-color 0.2s;
+    }
+    .auth-input:focus { border-color: var(--primary); }
+    .auth-toggle {
+      color: var(--primary); background: none; border: none;
+      cursor: pointer; font-weight: 600; margin-top: 8px;
+    }
+    .auth-toggle:hover { text-decoration: underline; }
+
+    /* LESSON MENU */
+    .lesson-card {
+      background: white; border-radius: var(--radius);
+      padding: 16px 18px; margin: 12px 0;
+      box-shadow: var(--shadow); border-left: 4px solid var(--gray);
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; transition: transform 0.2s;
+    }
+    .lesson-card:hover { transform: translateX(4px); }
+    .lesson-card.completed { border-left-color: #28a745; }
+    .lesson-card.locked { opacity: 0.7; cursor: not-allowed; }
+    .lesson-card.locked:hover { transform: none; }
+    .lesson-info h3 { font-size: 16px; margin-bottom: 4px; }
+    .lesson-info p { font-size: 12px; color: var(--text-light); }
+    .lesson-status { font-size: 20px; }
+
+    /* PROGRESS */
+    .progress-container { margin: 16px 0 20px; padding: 0 4px; }
+    .progress-label {
+      display: flex; justify-content: space-between;
+      font-size: 12px; color: var(--text-light);
+      margin-bottom: 6px; font-weight: 500;
+    }
+    .progress-bar {
+      height: 10px; background: var(--gray);
+      border-radius: 10px; overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: 10px; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 0%;
+    }
+
+    /* QUESTION CARD */
+    .question-card {
+      background: white; border-radius: var(--radius);
+      padding: 20px; margin: 12px 0;
+      box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.05);
+    }
+    .question-type {
+      display: inline-block; background: var(--secondary);
+      color: white; padding: 3px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 700; margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .question-text { font-size: 17px; font-weight: 700; line-height: 1.4; }
+
+    /* OPTIONS */
+    .options { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+    .option-btn {
+      padding: 14px 16px; background: white;
+      border: 2px solid var(--gray); border-radius: var(--radius);
+      font-size: 14px; font-weight: 500; text-align: left;
+      cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #f0f7ff; transform: translateX(4px); }
+    .option-btn::before { content: "○"; font-size: 18px; color: var(--gray); font-weight: bold; }
+    .option-btn.correct { background: var(--success-bg); border-color: #28a745; color: var(--success-text); }
+    .option-btn.correct::before { content: "✓"; color: #28a745; }
+    .option-btn.incorrect { background: var(--error-bg); border-color: var(--error); color: var(--error-text); }
+    .option-btn.incorrect::before { content: "✗"; color: var(--error); }
+    .option-btn:disabled { cursor: default; opacity: 0.9; }
+
+    /* BUILD SENTENCE */
+    .word-bank {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin: 16px 0; justify-content: center;
+    }
+    .word-chip {
+      padding: 10px 16px; background: white;
+      border: 2px solid var(--primary); border-radius: 30px;
+      font-weight: 600; cursor: pointer;
+      transition: all 0.2s; user-select: none;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .word-chip:hover { background: #f0f7ff; transform: translateY(-2px); }
+    .word-chip.used { opacity: 0.4; cursor: not-allowed; border-style: dashed; }
+    .word-chip.correct { background: var(--success-bg); border-color: #28a745; }
+    .word-chip.incorrect { background: var(--error-bg); border-color: var(--error); }
+
+    .answer-area {
+      min-height: 50px; background: var(--card);
+      border-radius: 12px; padding: 12px; margin: 12px 0;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      border: 2px dashed var(--gray);
+    }
+    .answer-area.has-words { border-style: solid; border-color: var(--primary); }
+    .answer-word {
+      padding: 8px 14px; background: var(--primary);
+      color: white; border-radius: 20px; font-weight: 600;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .answer-word .remove {
+      cursor: pointer; opacity: 0.8; font-weight: bold;
+    }
+    .answer-word .remove:hover { opacity: 1; }
+
+    .sentence-controls {
+      display: flex; gap: 8px; justify-content: center; margin-top: 12px;
+    }
+
+    /* FEEDBACK */
+    .feedback {
+      background: var(--card); padding: 14px 16px;
+      border-radius: var(--radius); margin: 14px 0;
+      font-weight: 500; display: none; animation: slideUp 0.3s ease;
+      border-left: 4px solid var(--primary); box-shadow: var(--shadow);
+    }
+    .feedback.show { display: block; }
+    .feedback.success { background: var(--success-bg); color: var(--success-text); border-left-color: #28a745; }
+    .feedback.error { background: var(--error-bg); color: var(--error-text); border-left-color: var(--error); }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    .feedback-title { font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+    .feedback-tip { font-size: 13px; opacity: 0.9; margin-top: 6px; font-style: italic; }
+    .feedback-tip::before { content: "💡 "; }
+
+    .next-btn { margin-top: 8px; display: none; }
+    .next-btn.show { display: block; }
+
+    /* FINISH SCREEN */
+    .finish-screen { text-align: center; padding: 28px 16px; }
+    .finish-icon { font-size: 56px; margin: 12px 0; animation: bounce 1s ease infinite; }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .finish-title { font-size: 22px; font-weight: 800; margin: 12px 0 6px; color: var(--primary); }
+    .finish-subtitle { color: var(--text-light); margin-bottom: 20px; font-size: 14px; }
+    .xp-summary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white; padding: 18px; border-radius: var(--radius);
+      margin: 16px 0; font-weight: 700; box-shadow: var(--shadow);
+    }
+    .xp-amount { font-size: 32px; display: block; margin: 6px 0; }
+    .streak-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #FFF3E0; color: #E65100; padding: 6px 14px;
+      border-radius: 30px; font-weight: 700; font-size: 13px;
+      margin: 10px 0;
+    }
+
+    /* TIP BOX */
+    .tip-box {
+      background: #E3F2FD; border-left: 4px solid var(--secondary);
+      padding: 12px 16px; border-radius: 0 8px 8px 0;
+      margin: 16px 0; font-size: 13px; color: var(--text);
+      display: none;
+    }
+    .tip-box.show { display: block; }
+    .tip-box::before { content: "💡 "; font-weight: bold; }
+
+    /* HEART ANIMATION */
+    .heart { display: inline-block; animation: pulse 1.5s ease infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+    /* UTILS */
+    .text-center { text-align: center; }
+    .mt-20 { margin-top: 20px; }
+    .hidden { display: none !important; }
+    .flex-center { display: flex; justify-content: center; align-items: center; gap: 8px; }
+
+    @media (max-width: 400px) {
+      body { padding: 12px; }
+      h1 { font-size: 20px; }
+      .question-text { font-size: 16px; }
+      .option-btn { padding: 12px 14px; font-size: 13px; }
+      .stats { grid-template-columns: repeat(3, 1fr); font-size: 11px; }
+      .stat-val { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== АВТОРИЗАЦИЯ ===== -->
+  <div id="auth-screen" class="screen active">
+    <header>
+      <span class="logo">🚗</span>
+      <h1>ПрофДрайв</h1>
+      <p>Инвестируй в свои знания</p>
+    </header>
+
+    <div class="auth-card">
+      <h3 id="auth-title" style="margin-bottom:16px">Вход</h3>
+      <input type="text" id="username-input" class="auth-input" placeholder="Введите имя пользователя" maxlength="20" autocomplete="username">
+      <button class="btn" id="auth-btn" onclick="app.handleAuth()">Войти</button>
+      <button class="auth-toggle" onclick="app.toggleAuthMode()" id="auth-toggle">Нет аккаунта? Зарегистрироваться</button>
+    </div>
+
+    <p class="info-text" style="margin-top:24px">
+      🎮 Проходи уроки • 💰 Зарабатывай XP • 🔥 Поддерживай серию дней
+    </p>
+  </div>
+
+  <!-- ===== МЕНЮ ===== -->
+  <div id="menu-screen" class="screen">
+    <header>
+      <span class="logo">🚗</span>
+      <h1>ПрофДрайв</h1>
+      <p>Инвестируй в свои знания</p>
+    </header>
+
+    <div class="user-header">
+      <span>👤 <span class="user-name" id="current-user"></span></span>
+      <button class="logout-btn" onclick="app.logout()">Выйти</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat-item">
+        <span class="stat-val stat-xp" id="xp-val">0</span>
+        <span>XP</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val stat-streak" id="streak-val">0</span>
+        <span>🔥 Серия</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val stat-hearts" id="hearts-val">5</span>
+        <span>❤️</span>
+      </div>
+    </div>
+
+    <h3 style="margin:20px 0 12px;font-weight:700">📚 Уроки</h3>
+    <div id="lessons-container"></div>
+
+    <button class="btn btn-outline mt-20" onclick="app.resetProgress()">🔄 Сбросить прогресс</button>
+    <p class="info-text">
+      Каждый урок — ~3 минуты. +10 XP за задание, +20 за завершение урока.
+    </p>
+  </div>
+
+  <!-- ===== УРОК ===== -->
+  <div id="lesson-screen" class="screen">
+    <div class="progress-container">
+      <div class="progress-label">
+        <span id="lesson-title">Урок</span>
+        <span id="progress-text">0/0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="question-card">
+      <span class="question-type" id="question-type">Вопрос</span>
+      <div class="question-text" id="question-text"></div>
+    </div>
+
+    <!-- Контейнер для разных типов заданий -->
+    <div id="task-container"></div>
+
+    <div class="tip-box" id="tip-box"></div>
+
+    <div class="feedback" id="feedback">
+      <div class="feedback-title" id="feedback-title"></div>
+      <div class="feedback-explanation" id="feedback-explanation"></div>
+      <div class="feedback-tip" id="feedback-tip"></div>
+    </div>
+
+    <button class="btn next-btn" id="next-btn" onclick="app.nextTask()">ПРОДОЛЖИТЬ →</button>
+  </div>
+
+  <!-- ===== ФИНИШ УРОКА ===== -->
+  <div id="finish-screen" class="screen">
+    <div class="finish-screen">
+      <div class="finish-icon" id="finish-icon">🎉</div>
+      <h2 class="finish-title" id="finish-title">Урок завершён!</h2>
+      <p class="finish-subtitle" id="finish-subtitle">Отличная работа!</p>
+      
+      <div class="xp-summary">
+        <span>Заработано опыта</span>
+        <span class="xp-amount">+<span id="earned-xp">0</span> XP</span>
+        <span style="font-size:14px;opacity:0.9">Всего: <span id="total-xp">0</span> XP</span>
+      </div>
+
+      <div class="streak-badge" id="streak-badge">🔥 Серия: <strong id="streak-count">0</strong> дней</div>
+
+      <button class="btn btn-secondary" onclick="app.showMenu()">🏠 В МЕНЮ</button>
+      <button class="btn btn-outline" onclick="app.restartLesson()">🔁 ПРОЙТИ СНОВА</button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== ДАННЫЕ УРОКОВ ====================
+    const LESSONS = [
+      {
+        id: "biz_basics_1",
+        title: "Основы бизнеса",
+        description: "Стартапы, клиенты, продвижение",
+        tasks: [
+          {
+            type: "mcq",
+            question: "Что такое 'startup'?",
+            options: ["Крупная корпорация", "Новый бизнес-проект с высоким потенциалом роста", "Государственное предприятие"],
+            answer: 1,
+            tip: "Стартап — это молодая компания, ищущая масштабируемую бизнес-модель."
+          },
+          {
+            type: "build_sentence",
+            question: "Соберите фразу: Наша цель — ... потребности клиентов.",
+            words: ["удовлетворять", "продавать", "игнорировать"],
+            answer: ["удовлетворять"],
+            tip: "В бизнесе важно удовлетворять потребности клиентов."
+          },
+          {
+            type: "role_play",
+            question: "Как ответить клиенту, который говорит: 'У вас дорого'?",
+            options: [
+              "Понимаю, давайте обсудим ценность нашего решения для вашего бизнеса.",
+              "Тогда покупайте у других.",
+              "Это не обсуждается."
+            ],
+            answer: 0,
+            tip: "Лучше всего проявить эмпатию и обсудить ценность."
+          },
+          {
+            type: "mcq",
+            question: "Какой канал продвижения лучше для B2B услуг?",
+            options: ["TikTok", "LinkedIn", "Instagram"],
+            answer: 1,
+            tip: "LinkedIn — профессиональная сеть для деловых контактов и B2B."
+          }
+        ]
+      },
+      {
+        id: "invest_fundamentals",
+        title: "Основы инвестиций",
+        description: "Акции, риски, диверсификация",
+        tasks: [
+          {
+            type: "mcq",
+            question: "Что означает аббревиатура ROI?",
+            options: ["Return on Investment", "Rate of Interest", "Risk of Inflation", "Return on Income"],
+            answer: 0,
+            tip: "ROI показывает окупаемость вложений в процентах."
+          },
+          {
+            type: "build_sentence",
+            question: "Соберите определение: Диверсификация — это ...",
+            words: ["распределение", "капитала", "рисков", "для", "снижения"],
+            answer: ["распределение", "капитала", "для", "снижения", "рисков"],
+            tip: "Диверсификация снижает риски за счёт вложений в разные активы."
+          },
+          {
+            type: "mcq",
+            question: "Что такое 'голубые фишки'?",
+            options: ["Акции стартапов", "Акции надёжных крупных компаний", "Облигации с высоким риском"],
+            answer: 1,
+            tip: "Голубые фишки — акции компаний с безупречной репутацией (Сбер, Газпром, Apple)."
+          },
+          {
+            type: "role_play",
+            question: "Клиент спрашивает: 'Почему акции падают?'. Что ответить?",
+            options: [
+              "Рынок цикличен. Давайте посмотрим на фундаментальные показатели компании.",
+              "Никто не знает, это лотерея.",
+              "Продавайте всё немедленно!"
+            ],
+            answer: 0,
+            tip: "Важно объяснить рыночные циклы и опираться на данные, а не эмоции."
+          }
+        ]
+      },
+      {
+        id: "finance_metrics",
+        title: "Финансовые метрики",
+        description: "P/E, ликвидность, прибыль",
+        tasks: [
+          {
+            type: "mcq",
+            question: "Что показывает коэффициент P/E?",
+            options: [
+              "Отношение цены акции к прибыли",
+              "Процентную ставку по кредиту",
+              "Коэффициент долговой нагрузки"
+            ],
+            answer: 0,
+            tip: "P/E показывает, за сколько лет окупится инвестиция при текущей прибыли."
+          },
+          {
+            type: "build_sentence",
+            question: "Соберите фразу: Ликвидность — это способность актива ...",
+            words: ["быстро", "превращаться", "в", "деньги", "без", "потерь"],
+            answer: ["быстро", "превращаться", "в", "деньги", "без", "потерь"],
+            tip: "Ликвидность показывает, насколько быстро можно продать актив по рыночной цене."
+          },
+          {
+            type: "mcq",
+            question: "Какой индекс — главный индикатор российского рынка?",
+            options: ["S&P 500", "MOEX", "NASDAQ"],
+            answer: 1,
+            tip: "Индекс МосБиржи (MOEX) отражает динамику крупнейших российских компаний."
+          },
+          {
+            type: "translate",
+            question: "Что означает термин 'cash flow'?",
+            options: ["Денежный поток", "Кредитная линия", "Чистая прибыль"],
+            answer: 0,
+            tip: "Cash flow — движение денежных средств компании за период."
+          }
+        ]
+      }
+    ];
+
+    // ==================== ПРИЛОЖЕНИЕ ====================
+    const app = {
+      // Состояние
+      state: {
+        currentUser: null,
+        users: {},
+        isRegisterMode: false,
+        currentLesson: null,
+        currentTaskIndex: 0,
+        earnedXp: 0,
+        hearts: 5,
+        selectedWords: [],
+        availableWords: []
+      },
+
+      // DOM элементы
+      els: {},
+
+      // Инициализация
+      init() {
+        this.cacheElements();
+        this.loadUsers();
+        this.checkDailyStreak();
+        this.bindEvents();
+        console.log('🚗 ПрофДрайв запущен!');
+      },
+
+      cacheElements() {
+        this.els = {
+          screens: {
+            auth: document.getElementById('auth-screen'),
+            menu: document.getElementById('menu-screen'),
+            lesson: document.getElementById('lesson-screen'),
+            finish: document.getElementById('finish-screen')
+          },
+          auth: {
+            title: document.getElementById('auth-title'),
+            input: document.getElementById('username-input'),
+            btn: document.getElementById('auth-btn'),
+            toggle: document.getElementById('auth-toggle')
+          },
+          menu: {
+            currentUser: document.getElementById('current-user'),
+            xp: document.getElementById('xp-val'),
+            streak: document.getElementById('streak-val'),
+            hearts: document.getElementById('hearts-val'),
+            lessons: document.getElementById('lessons-container')
+          },
+          lesson: {
+            title: document.getElementById('lesson-title'),
+            progressFill: document.getElementById('progress-fill'),
+            progressText: document.getElementById('progress-text'),
+            type: document.getElementById('question-type'),
+            question: document.getElementById('question-text'),
+            taskContainer: document.getElementById('task-container'),
+            tipBox: document.getElementById('tip-box'),
+            feedback: document.getElementById('feedback'),
+            feedbackTitle: document.getElementById('feedback-title'),
+            feedbackExpl: document.getElementById('feedback-explanation'),
+            feedbackTip: document.getElementById('feedback-tip'),
+            nextBtn: document.getElementById('next-btn')
+          },
+          finish: {
+            icon: document.getElementById('finish-icon'),
+            title: document.getElementById('finish-title'),
+            subtitle: document.getElementById('finish-subtitle'),
+            earnedXp: document.getElementById('earned-xp'),
+            totalXp: document.getElementById('total-xp'),
+            streakBadge: document.getElementById('streak-badge'),
+            streakCount: document.getElementById('streak-count')
+          }
+        };
+      },
+
+      bindEvents() {
+        // Enter в поле авторизации
+        this.els.auth.input.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') this.handleAuth();
+        });
+      },
+
+      // ===== АВТОРИЗАЦИЯ =====
+      loadUsers() {
+        try {
+          const saved = localStorage.getItem('profDriveUsers');
+          this.state.users = saved ? JSON.parse(saved) : {};
+        } catch(e) { console.warn('Ошибка загрузки пользователей', e); }
+      },
+
+      saveUsers() {
+        try {
+          localStorage.setItem('profDriveUsers', JSON.stringify(this.state.users));
+        } catch(e) { console.warn('Ошибка сохранения пользователей', e); }
+      },
+
+      toggleAuthMode() {
+        this.state.isRegisterMode = !this.state.isRegisterMode;
+        this.els.auth.title.textContent = this.state.isRegisterMode ? 'Регистрация' : 'Вход';
+        this.els.auth.btn.textContent = this.state.isRegisterMode ? 'Зарегистрироваться' : 'Войти';
+        this.els.auth.toggle.textContent = this.state.isRegisterMode 
+          ? 'Уже есть аккаунт? Войти' 
+          : 'Нет аккаунта? Зарегистрироваться';
+        this.els.auth.input.value = '';
+        this.els.auth.input.focus();
+      },
+
+      handleAuth() {
+        const username = this.els.auth.input.value.trim();
+        if (!username) { alert('Введите имя пользователя'); return; }
+        if (username.length < 2) { alert('Имя должно содержать минимум 2 символа'); return; }
+
+        if (this.state.isRegisterMode) {
+          if (this.state.users[username]) {
+            alert('Пользователь уже существует! Войдите или выберите другое имя.');
+            return;
+          }
+          this.state.users[username] = {
+            xp: 0, streak: 0, lastLogin: null,
+            lessonsDone: [], hearts: 5
+          };
+          this.state.currentUser = username;
+          alert(`✅ Добро пожаловать, ${username}!`);
+        } else {
+          if (!this.state.users[username]) {
+            alert('Пользователь не найден. Зарегистрируйтесь!');
+            return;
+          }
+          this.state.currentUser = username;
+        }
+
+        this.saveUsers();
+        this.showMenu();
+      },
+
+      logout() {
+        this.state.currentUser = null;
+        this.showScreen('auth');
+        this.els.auth.input.value = '';
+      },
+
+      // ===== СЕРИЯ ДНЕЙ =====
+      checkDailyStreak() {
+        const today = new Date().toDateString();
+        const user = this.state.users[this.state.currentUser];
+        if (!user) return;
+
+        const lastLogin = user.lastLogin ? new Date(user.lastLogin).toDateString() : null;
+        const yesterday = new Date(Date.now() - 86400000).toDateString();
+
+        if (lastLogin === today) {
+          // Уже заходил сегодня
+        } else if (lastLogin === yesterday) {
+          // Продолжаем серию
+          user.streak += 1;
+        } else if (!lastLogin) {
+          // Первый вход
+          user.streak = 1;
+        } else {
+          // Серия прервана
+          user.streak = 1;
+        }
+        user.lastLogin = new Date().toISOString();
+        this.saveUsers();
+      },
+
+      // ===== УПРАВЛЕНИЕ ЭКРАНАМИ =====
+      showScreen(name) {
+        Object.values(this.els.screens).forEach(s => s.classList.remove('active'));
+        this.els.screens[name].classList.add('active');
+      },
+
+      updateStats() {
+        const user = this.state.users[this.state.currentUser];
+        if (!user) return;
+        this.els.menu.xp.textContent = user.xp;
+        this.els.menu.streak.textContent = user.streak;
+        this.els.menu.hearts.textContent = user.hearts ?? 5;
+        this.els.menu.currentUser.textContent = this.state.currentUser;
+      },
+
+      showMenu() {
+        this.updateStats();
+        this.renderLessons();
+        this.showScreen('menu');
+      },
+
+      // ===== СПИСОК УРОКОВ =====
+      renderLessons() {
+        const user = this.state.users[this.state.currentUser];
+        const container = this.els.menu.lessons;
+        container.innerHTML = '';
+
+        LESSONS.forEach((lesson, idx) => {
+          const isDone = user.lessonsDone?.includes(lesson.id);
+          const isLocked = idx > 0 && !user.lessonsDone?.includes(LESSONS[idx-1].id);
+          
+          const card = document.createElement('div');
+          card.className = `lesson-card ${isDone ? 'completed' : ''} ${isLocked ? 'locked' : ''}`;
+          if (!isLocked) {
+            card.onclick = () => this.startLesson(lesson);
+          }
+          card.innerHTML = `
+            <div class="lesson-info">
+              <h3>${lesson.title}</h3>
+              <p>${lesson.description} • ${lesson.tasks.length} заданий</p>
+            </div>
+            <div class="lesson-status">
+              ${isLocked ? '🔒' : isDone ? '✅' : '▶️'}
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      },
+
+      // ===== УРОК =====
+      startLesson(lesson) {
+        const user = this.state.users[this.state.currentUser];
+        if (user.lessonsDone?.includes(lesson.id)) {
+          if (!confirm('Урок уже пройден. Пройти ещё раз?')) return;
+        }
+
+        this.state.currentLesson = lesson;
+        this.state.currentTaskIndex = 0;
+        this.state.earnedXp = 0;
+        this.state.hearts = user.hearts ?? 5;
+        
+        this.els.lesson.title.textContent = lesson.title;
+        this.showScreen('lesson');
+        this.renderTask();
+      },
+
+      renderTask() {
+        const lesson = this.state.currentLesson;
+        const task = lesson.tasks[this.state.currentTaskIndex];
+        const total = lesson.tasks.length;
+        const current = this.state.currentTaskIndex + 1;
+
+        // Прогресс
+        const progress = (this.state.currentTaskIndex / total) * 100;
+        this.els.lesson.progressFill.style.width = `${progress}%`;
+        this.els.lesson.progressText.textContent = `${current}/${total}`;
+
+        // Тип и текст вопроса
+        const typeLabels = { mcq: 'Тест', translate: 'Перевод', role_play: 'Ситуация', build_sentence: 'Соберите фразу' };
+        this.els.lesson.type.textContent = typeLabels[task.type] || 'Вопрос';
+        this.els.lesson.question.textContent = task.question;
+
+        // Сброс интерфейса
+        this.els.lesson.taskContainer.innerHTML = '';
+        this.els.lesson.tipBox.className = 'tip-box';
+        this.els.lesson.tipBox.textContent = task.tip;
+        this.els.lesson.feedback.className = 'feedback';
+        this.els.lesson.nextBtn.classList.remove('show');
+        this.state.selectedWords = [];
+
+        // Рендеринг по типу задания
+        if (['mcq', 'translate', 'role_play'].includes(task.type)) {
+          this.renderOptions(task);
+        } else if (task.type === 'build_sentence') {
+          this.renderBuildSentence(task);
+        }
+      },
+
+      renderOptions(task) {
+        const container = this.els.lesson.taskContainer;
+        container.innerHTML = '<div class="options" id="options-list"></div>';
+        const list = document.getElementById('options-list');
+
+        task.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.innerHTML = `<span>${String.fromCharCode(1040 + idx)})</span> ${opt}`;
+          btn.onclick = () => this.checkAnswer(idx, task.answer, task.tip, btn);
+          list.appendChild(btn);
+        });
+      },
+
+      renderBuildSentence(task) {
+        const container = this.els.lesson.taskContainer;
+        
+        // Перемешиваем слова
+        this.state.availableWords = [...task.words].sort(() => Math.random() - 0.5);
+        
+        container.innerHTML = `
+          <div class="word-bank" id="word-bank"></div>
+          <div class="answer-area" id="answer-area">
+            <span style="color:var(--text-light);font-size:13px">Нажмите на слова, чтобы составить ответ</span>
+          </div>
+          <div class="sentence-controls">
+            <button class="btn btn-sm btn-outline" onclick="app.checkSentenceAnswer()">Проверить</button>
+            <button class="btn btn-sm btn-outline" onclick="app.clearAnswer()">Очистить</button>
+          </div>
+        `;
+
+        const bank = document.getElementById('word-bank');
+        this.state.availableWords.forEach((word, idx) => {
+          const chip = document.createElement('span');
+          chip.className = 'word-chip';
+          chip.textContent = word;
+          chip.dataset.index = idx;
+          chip.onclick = () => this.addWordToAnswer(word, chip);
+          bank.appendChild(chip);
+        });
+      },
+
+      addWordToAnswer(word, chip) {
+        if (chip.classList.contains('used')) return;
+        
+        this.state.selectedWords.push(word);
+        chip.classList.add('used');
+        
+        const area = document.getElementById('answer-area');
+        if (area.querySelector('span[style]')) area.innerHTML = '';
+        area.classList.add('has-words');
+        
+        const answerWord = document.createElement('span');
+        answerWord.className = 'answer-word';
+        answerWord.innerHTML = `${word} <span class="remove" onclick="app.removeWord('${word}', ${chip.dataset.index})">×</span>`;
+        area.appendChild(answerWord);
+      },
+
+      removeWord(word, chipIndex) {
+        const chip = document.querySelector(`.word-chip[data-index="${chipIndex}"]`);
+        if (chip) chip.classList.remove('used');
+        
+        this.state.selectedWords = this.state.selectedWords.filter(w => w !== word);
+        
+        const area = document.getElementById('answer-area');
+        const words = area.querySelectorAll('.answer-word');
+        if (words.length <= 1) {
+          area.innerHTML = '<span style="color:var(--text-light);font-size:13px">Нажмите на слова, чтобы составить ответ</span>';
+          area.classList.remove('has-words');
+        } else {
+          words[words.length - 1].remove();
+        }
+      },
+
+      clearAnswer() {
+        this.state.selectedWords = [];
+        document.querySelectorAll('.word-chip').forEach(c => c.classList.remove('used'));
+        const area = document.getElementById('answer-area');
+        area.innerHTML = '<span style="color:var(--text-light);font-size:13px">Нажмите на слова, чтобы составить ответ</span>';
+        area.classList.remove('has-words');
+      },
+
+      checkSentenceAnswer() {
+        const task = this.state.currentLesson.tasks[this.state.currentTaskIndex];
+        const isCorrect = JSON.stringify(this.state.selectedWords) === JSON.stringify(task.answer);
+        this.checkAnswer(isCorrect ? 0 : -1, isCorrect ? 0 : 1, task.tip, null, true);
+      },
+
+      // ===== ПРОВЕРКА ОТВЕТА =====
+      checkAnswer(selected, correct, tip, clickedBtn, isSentence = false) {
+        const task = this.state.currentLesson.tasks[this.state.currentTaskIndex];
+        let isCorrect;
+
+        if (isSentence) {
+          isCorrect = (selected === 0 && correct === 0);
+        } else {
+          isCorrect = (selected === correct);
+          // Блокируем кнопки
+          document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+          if (clickedBtn) {
+            clickedBtn.classList.add(isCorrect ? 'correct' : 'incorrect');
+          }
+        }
+
+        // Показываем подсказку
+        this.els.lesson.tipBox.classList.add('show');
+
+        // Фидбек
+        const fb = this.els.lesson.feedback;
+        if (isCorrect) {
+          fb.className = 'feedback success show';
+          this.els.lesson.feedbackTitle.innerHTML = '✅ Правильно!';
+          this.els.lesson.feedbackExpl.textContent = task.explanation || 'Отлично!';
+          this.els.lesson.nextBtn.className = 'btn next-btn show';
+          this.state.earnedXp += 10;
+        } else {
+          fb.className = 'feedback error show';
+          this.els.lesson.feedbackTitle.innerHTML = '❌ Неверно';
+          if (task.type === 'build_sentence') {
+            this.els.lesson.feedbackExpl.textContent = `Правильный вариант: "${task.answer.join(' ')}"`;
+          } else {
+            this.els.lesson.feedbackExpl.textContent = `Правильный ответ: ${task.options[task.answer]}`;
+          }
+          this.els.lesson.nextBtn.className = 'btn btn-error next-btn show';
+          this.state.hearts--;
+        }
+        this.els.lesson.feedbackTip.textContent = tip;
+
+        // Обновляем статистику
+        this.updateLessonStats();
+
+        // Если жизни кончились
+        if (this.state.hearts <= 0) {
+          setTimeout(() => this.finishLesson(false), 2000);
+        }
+      },
+
+      updateLessonStats() {
+        const user = this.state.users[this.state.currentUser];
+        user.hearts = this.state.hearts;
+        this.els.menu.hearts.textContent = this.state.hearts;
+        this.saveUsers();
+      },
+
+      nextTask() {
+        this.state.currentTaskIndex++;
+        if (this.state.currentTaskIndex >= this.state.currentLesson.tasks.length) {
+          this.finishLesson(true);
+        } else {
+          this.renderTask();
+        }
+      },
+
+      // ===== ЗАВЕРШЕНИЕ УРОКА =====
+      finishLesson(won) {
+        const user = this.state.users[this.state.currentUser];
+        const lesson = this.state.currentLesson;
+
+        this.showScreen('finish');
+
+        if (won) {
+          // Начисляем опыт
+          user.xp += this.state.earnedXp + 20; // +20 за завершение
+          if (!user.lessonsDone.includes(lesson.id)) {
+            user.lessonsDone.push(lesson.id);
+          }
+          user.hearts = this.state.hearts;
+          
+          this.els.finish.icon.textContent = '🎉';
+          this.els.finish.title.textContent = 'Урок завершён!';
+          this.els.finish.title.style.color = 'var(--primary)';
+          this.els.finish.subtitle.textContent = 'Отличная работа! Ваши знания растут 📈';
+        } else {
+          this.els.finish.icon.textContent = '💪';
+          this.els.finish.title.textContent = 'Попробуйте ещё раз!';
+          this.els.finish.title.style.color = 'var(--error)';
+          this.els.finish.subtitle.textContent = 'Не расстраивайтесь! Практика делает мастером 🎯';
+          this.state.earnedXp = 0;
+          user.hearts = 5;
+        }
+
+        this.els.finish.earnedXp.textContent = won ? this.state.earnedXp + 20 : 0;
+        this.els.finish.totalXp.textContent = user.xp;
+        this.els.finish.streakCount.textContent = user.streak;
+
+        this.saveUsers();
+        this.updateStats();
+      },
+
+      restartLesson() {
+        this.startLesson(this.state.currentLesson);
+      },
+
+      resetProgress() {
+        if (confirm('Сбросить весь прогресс пользователя? Это действие нельзя отменить.')) {
+          const user = this.state.users[this.state.currentUser];
+          user.xp = 0;
+          user.streak = 0;
+          user.lessonsDone = [];
+          user.hearts = 5;
+          user.lastLogin = null;
+          this.saveUsers();
+          this.updateStats();
+          alert('✅ Прогресс сброшен! Удачи в обучении! 🚀');
+        }
+      }
+    };
+
+    // ===== ЗАПУСК =====
+    document.addEventListener('DOMContentLoaded', () => app.init());
+
+    // Глобальные функции для inline-обработчиков
+    window.app = app;
+  </script>
+</body>
+</html>
